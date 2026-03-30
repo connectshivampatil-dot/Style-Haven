@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "Smooth page transitions and component animations for a premium feel"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation integration for forms"
+  "date-fns": "Formatting dates in admin and tracking views"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes in JS without style conflicts"
+
+images:
+  - path: "artifacts/fashion-store/public/images/hero-fashion.png"
+    description: "High-end abstract fashion editorial photography, monochromatic black and white, minimalist, studio lighting, soft shadows"
+    aspect_ratio: "16:9"
+  - path: "artifacts/fashion-store/public/images/logo-mark.png"
+    description: "Minimalist luxury fashion brand logo mark, sleek geometric monogram, black on transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using @workspace/api-client-react for all API calls
+  - Admin auth is a simple localStorage flag set after correct password prompt
