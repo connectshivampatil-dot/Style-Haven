@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export function useAdminAuth() {
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -12,13 +13,13 @@ export function useAdminAuth() {
     if (auth === "true") {
       setIsAdmin(true);
     }
+    setIsLoading(false);
   }, []);
 
-  const login = (password: string) => {
+  const login = useCallback((password: string): boolean => {
     if (password === "123123") {
       localStorage.setItem("adminAuth", "true");
       setIsAdmin(true);
-      setLocation("/admin");
       toast({
         title: "Access Granted",
         description: "Welcome to the Admin Panel.",
@@ -27,49 +28,47 @@ export function useAdminAuth() {
     }
     toast({
       title: "Access Denied",
-      description: "Incorrect password.",
+      description: "Incorrect password. Try again.",
       variant: "destructive",
     });
     return false;
-  };
+  }, [toast]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("adminAuth");
     setIsAdmin(false);
     setLocation("/");
-  };
+  }, [setLocation]);
 
-  return { isAdmin, login, logout };
+  return { isAdmin, isLoading, login, logout };
 }
 
 export function useSecretLogoClick() {
-  const [clickCount, setClickCount] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const clickCountRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, setLocation] = useLocation();
-  const { isAdmin } = useAdminAuth();
+  const [showAdminPrompt, setShowAdminPrompt] = useState(false);
 
   const handleLogoClick = useCallback(() => {
-    setClickCount((prev) => {
-      const newCount = prev + 1;
-      
-      if (newCount >= 10) {
-        if (!isAdmin) {
-          setLocation("/admin/login");
-        } else {
-          setLocation("/admin");
-        }
-        return 0; // reset
+    clickCountRef.current += 1;
+
+    if (timerRef.current) clearTimeout(timerRef.current);
+
+    if (clickCountRef.current >= 10) {
+      clickCountRef.current = 0;
+      const isAlreadyAdmin = localStorage.getItem("adminAuth") === "true";
+      if (isAlreadyAdmin) {
+        setLocation("/admin");
+      } else {
+        setShowAdminPrompt(true);
       }
+      return;
+    }
 
-      // Reset timer
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        setClickCount(0);
-      }, 3000); // 3 seconds to complete the clicks
-
-      return newCount;
-    });
-  }, [setLocation, isAdmin]);
+    timerRef.current = setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 3000);
+  }, [setLocation]);
 
   useEffect(() => {
     return () => {
@@ -77,5 +76,5 @@ export function useSecretLogoClick() {
     };
   }, []);
 
-  return { handleLogoClick };
+  return { handleLogoClick, showAdminPrompt, setShowAdminPrompt };
 }

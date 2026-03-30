@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useGetProducts } from "@workspace/api-client-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Layout } from "@/components/layout";
-import { Search, Filter, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 
 export default function Home() {
   const [category, setCategory] = useState<string>("");
@@ -162,7 +162,3 @@ export default function Home() {
   );
 }
 
-// Temporary internal definition since we don't have it exported from a UI file directly accessible
-function AnimatePresence({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}
