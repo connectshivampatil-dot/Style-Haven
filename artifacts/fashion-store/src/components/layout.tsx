@@ -1,15 +1,19 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, Search, Menu, X, Lock } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, Lock, User, LogOut, Package } from "lucide-react";
 import { useSecretLogoClick, useAdminAuth } from "@/hooks/use-admin";
-import { useState, useEffect } from "react";
+import { useUser } from "@/hooks/use-user";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { handleLogoClick, showAdminPrompt, setShowAdminPrompt } = useSecretLogoClick();
-  const { login } = useAdminAuth();
+  const { login: adminLogin } = useAdminAuth();
+  const { user, isLoggedIn, logout } = useUser();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const [location, setLocation] = useLocation();
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const [adminPassword, setAdminPassword] = useState("");
   const [adminError, setAdminError] = useState("");
@@ -23,14 +27,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setShowUserMenu(false);
   }, [location]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleAdminLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setAdminError("");
     setAdminLoading(true);
     setTimeout(() => {
-      const success = login(adminPassword);
+      const success = adminLogin(adminPassword);
       if (success) {
         setShowAdminPrompt(false);
         setAdminPassword("");
@@ -40,6 +55,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         setAdminLoading(false);
       }
     }, 300);
+  };
+
+  const handleLogout = () => {
+    logout();
+    setShowUserMenu(false);
+    setLocation("/");
   };
 
   return (
@@ -84,13 +105,71 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/track" className="text-sm font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors">
                 Track Order
               </Link>
+              {isLoggedIn && (
+                <Link href="/my-orders" className="text-sm font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors">
+                  My Orders
+                </Link>
+              )}
             </nav>
 
             {/* Actions */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
               <Link href="/" className="p-2 text-muted-foreground hover:text-foreground transition-colors">
                 <Search className="w-5 h-5" />
               </Link>
+
+              {/* User menu */}
+              <div className="relative" ref={userMenuRef}>
+                {isLoggedIn ? (
+                  <button
+                    onClick={() => setShowUserMenu((p) => !p)}
+                    className="flex items-center gap-2 p-2 text-muted-foreground hover:text-foreground transition-colors"
+                    title={user?.name}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-bold uppercase">
+                      {user?.name?.charAt(0) || "U"}
+                    </div>
+                  </button>
+                ) : (
+                  <Link href="/login" className="p-2 text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 text-sm font-medium uppercase tracking-wider">
+                    <User className="w-5 h-5" />
+                    <span className="hidden sm:block">Sign In</span>
+                  </Link>
+                )}
+
+                <AnimatePresence>
+                  {showUserMenu && isLoggedIn && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-full mt-2 w-52 bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-3 border-b border-border">
+                        <p className="font-medium text-sm truncate">{user?.name}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">+91 {user?.mobile}</p>
+                      </div>
+                      <div className="py-1.5">
+                        <Link href="/my-orders">
+                          <div className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-secondary transition-colors cursor-pointer">
+                            <Package className="w-4 h-4 text-muted-foreground" />
+                            My Orders
+                          </div>
+                        </Link>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-secondary transition-colors text-left"
+                        >
+                          <LogOut className="w-4 h-4 text-muted-foreground" />
+                          Sign Out
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
               <button className="p-2 text-muted-foreground hover:text-foreground transition-colors relative">
                 <ShoppingBag className="w-5 h-5" />
               </button>
@@ -123,6 +202,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <X className="w-6 h-6" />
                 </button>
               </div>
+
+              {isLoggedIn && (
+                <div className="mb-6 pb-6 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center text-sm font-bold uppercase">
+                      {user?.name?.charAt(0)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">{user?.name}</p>
+                      <p className="text-xs text-muted-foreground">+91 {user?.mobile}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <nav className="flex flex-col space-y-6">
                 <Link href="/" className="text-lg font-serif uppercase tracking-wider hover:text-muted-foreground transition-colors">
                   Collections
@@ -130,7 +224,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link href="/track" className="text-lg font-serif uppercase tracking-wider hover:text-muted-foreground transition-colors">
                   Track Order
                 </Link>
+                {isLoggedIn && (
+                  <Link href="/my-orders" className="text-lg font-serif uppercase tracking-wider hover:text-muted-foreground transition-colors">
+                    My Orders
+                  </Link>
+                )}
               </nav>
+
+              <div className="mt-auto pt-6 border-t border-border">
+                {isLoggedIn ? (
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" /> Sign Out
+                  </button>
+                ) : (
+                  <Link href="/login" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <User className="w-4 h-4" /> Sign In
+                  </Link>
+                )}
+              </div>
             </motion.div>
           </>
         )}
@@ -215,6 +329,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <ul className="space-y-4 text-sm text-primary-foreground/60">
               <li>
                 <Link href="/track" className="hover:text-white transition-colors">Track Order</Link>
+              </li>
+              <li>
+                <Link href="/my-orders" className="hover:text-white transition-colors">My Orders</Link>
               </li>
               <li><button className="hover:text-white transition-colors">Shipping &amp; Returns</button></li>
               <li><button className="hover:text-white transition-colors">Contact Us</button></li>

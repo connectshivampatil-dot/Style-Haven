@@ -10,6 +10,7 @@ export interface CreateOrderInput {
   productId: number;
   productName: string;
   productPrice: number;
+  userMobile: string;
   customerName: string;
   customerPhone: string;
   customerAddress: string;

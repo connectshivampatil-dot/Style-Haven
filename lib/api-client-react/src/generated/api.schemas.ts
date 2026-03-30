@@ -38,6 +38,8 @@ export interface CreateProductInput {
 export interface Order {
   id: number;
   orderId: string;
+  trackingCode: string;
+  userMobile: string;
   productId: number;
   productName: string;
   productPrice: number;
@@ -59,6 +61,7 @@ export interface CreateOrderInput {
   productId: number;
   productName: string;
   productPrice: number;
+  userMobile: string;
   customerName: string;
   customerPhone: string;
   customerAddress: string;

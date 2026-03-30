@@ -5,6 +5,8 @@ import { z } from "zod/v4";
 export const ordersTable = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderId: text("order_id").notNull().unique(),
+  trackingCode: text("tracking_code").notNull().default(""),
+  userMobile: text("user_mobile").notNull().default(""),
   productId: integer("product_id").notNull(),
   productName: text("product_name").notNull(),
   productPrice: real("product_price").notNull(),

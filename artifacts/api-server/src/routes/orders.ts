@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { db, ordersTable } from "@workspace/db";
 import {
   GetOrdersResponse,
@@ -8,17 +8,22 @@ import {
   UpdateOrderBody,
   GetOrderParams,
   UpdateOrderParams,
+  GetOrdersByMobileParams,
+  TrackOrderParams,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-function generateOrderId(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "FS-";
-  for (let i = 0; i < 6; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
+function generateOrderId(mobile: string): string {
+  const digits = mobile.replace(/\D/g, "");
+  const last4 = digits.slice(-4).padStart(4, "0");
+  const ts = Date.now().toString().slice(-6);
+  const rand = Math.floor(Math.random() * 100).toString().padStart(2, "0");
+  return `ORD${last4}${ts}${rand}`;
+}
+
+function generateTrackingCode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
 function serializeOrder(order: typeof ordersTable.$inferSelect) {
@@ -42,15 +47,48 @@ router.post("/orders", async (req, res): Promise<void> => {
     return;
   }
 
-  const orderId = generateOrderId();
+  const orderId = generateOrderId(parsed.data.userMobile);
+  const trackingCode = generateTrackingCode();
+
   const [order] = await db.insert(ordersTable).values({
     ...parsed.data,
     orderId,
+    trackingCode,
     status: "Pending",
     paymentStatus: "Pending",
   }).returning();
 
   res.status(201).json(GetOrderResponse.parse(serializeOrder(order)));
+});
+
+router.get("/orders/by-mobile/:mobile", async (req, res): Promise<void> => {
+  const params = GetOrdersByMobileParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const orders = await db.select().from(ordersTable).where(eq(ordersTable.userMobile, params.data.mobile));
+  res.json(GetOrdersResponse.parse(orders.map(serializeOrder)));
+});
+
+router.get("/orders/track/:code", async (req, res): Promise<void> => {
+  const params = TrackOrderParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const code = params.data.code;
+  const [order] = await db.select().from(ordersTable).where(
+    or(
+      eq(ordersTable.orderId, code),
+      eq(ordersTable.trackingCode, code)
+    )
+  );
+  if (!order) {
+    res.status(404).json({ error: "Order not found" });
+    return;
+  }
+  res.json(GetOrderResponse.parse(serializeOrder(order)));
 });
 
 router.get("/orders/:orderId", async (req, res): Promise<void> => {

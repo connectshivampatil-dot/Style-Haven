@@ -8,13 +8,9 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: products
-    description: Product management
   - name: orders
-    description: Order management
   - name: admin
-    description: Admin operations
 paths:
   /healthz:
     get:
@@ -175,6 +171,52 @@ paths:
               schema:
                 $ref: "#/components/schemas/Order"
 
+  /orders/by-mobile/{mobile}:
+    get:
+      operationId: getOrdersByMobile
+      tags: [orders]
+      summary: Get all orders for a user by mobile number
+      parameters:
+        - name: mobile
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders for user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /orders/track/{code}:
+    get:
+      operationId: trackOrder
+      tags: [orders]
+      summary: Track an order by Order ID or Tracking Code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /orders/{orderId}:
     get:
       operationId: getOrder
@@ -331,6 +373,10 @@ components:
           type: integer
         orderId:
           type: string
+        trackingCode:
+          type: string
+        userMobile:
+          type: string
         productId:
           type: integer
         productName:
@@ -360,6 +406,8 @@ components:
       required:
         - id
         - orderId
+        - trackingCode
+        - userMobile
         - productId
         - productName
         - productPrice
@@ -383,6 +431,8 @@ components:
           type: string
         productPrice:
           type: number
+        userMobile:
+          type: string
         customerName:
           type: string
         customerPhone:
@@ -397,6 +447,7 @@ components:
         - productId
         - productName
         - productPrice
+        - userMobile
         - customerName
         - customerPhone
         - customerAddress

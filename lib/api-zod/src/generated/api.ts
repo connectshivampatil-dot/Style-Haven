@@ -105,6 +105,8 @@ export const DeleteProductResponse = zod.object({
 export const GetOrdersResponseItem = zod.object({
   id: zod.number(),
   orderId: zod.string(),
+  trackingCode: zod.string(),
+  userMobile: zod.string(),
   productId: zod.number(),
   productName: zod.string(),
   productPrice: zod.number(),
@@ -128,11 +130,69 @@ export const CreateOrderBody = zod.object({
   productId: zod.number(),
   productName: zod.string(),
   productPrice: zod.number(),
+  userMobile: zod.string(),
   customerName: zod.string(),
   customerPhone: zod.string(),
   customerAddress: zod.string(),
   customerPincode: zod.string(),
   selectedSize: zod.string(),
+});
+
+/**
+ * @summary Get all orders for a user by mobile number
+ */
+export const GetOrdersByMobileParams = zod.object({
+  mobile: zod.coerce.string(),
+});
+
+export const GetOrdersByMobileResponseItem = zod.object({
+  id: zod.number(),
+  orderId: zod.string(),
+  trackingCode: zod.string(),
+  userMobile: zod.string(),
+  productId: zod.number(),
+  productName: zod.string(),
+  productPrice: zod.number(),
+  customerName: zod.string(),
+  customerPhone: zod.string(),
+  customerAddress: zod.string(),
+  customerPincode: zod.string(),
+  selectedSize: zod.string(),
+  status: zod.string(),
+  estimatedDelivery: zod.string().nullable(),
+  adminNotes: zod.string().nullable(),
+  paymentStatus: zod.string(),
+  createdAt: zod.string(),
+});
+export const GetOrdersByMobileResponse = zod.array(
+  GetOrdersByMobileResponseItem,
+);
+
+/**
+ * @summary Track an order by Order ID or Tracking Code
+ */
+export const TrackOrderParams = zod.object({
+  code: zod.coerce.string(),
+});
+
+export const TrackOrderResponse = zod.object({
+  id: zod.number(),
+  orderId: zod.string(),
+  trackingCode: zod.string(),
+  userMobile: zod.string(),
+  productId: zod.number(),
+  productName: zod.string(),
+  productPrice: zod.number(),
+  customerName: zod.string(),
+  customerPhone: zod.string(),
+  customerAddress: zod.string(),
+  customerPincode: zod.string(),
+  selectedSize: zod.string(),
+  status: zod.string(),
+  estimatedDelivery: zod.string().nullable(),
+  adminNotes: zod.string().nullable(),
+  paymentStatus: zod.string(),
+  createdAt: zod.string(),
 });
 
 /**
@@ -145,6 +205,8 @@ export const GetOrderParams = zod.object({
 export const GetOrderResponse = zod.object({
   id: zod.number(),
   orderId: zod.string(),
+  trackingCode: zod.string(),
+  userMobile: zod.string(),
   productId: zod.number(),
   productName: zod.string(),
   productPrice: zod.number(),
@@ -177,6 +239,8 @@ export const UpdateOrderBody = zod.object({
 export const UpdateOrderResponse = zod.object({
   id: zod.number(),
   orderId: zod.string(),
+  trackingCode: zod.string(),
+  userMobile: zod.string(),
   productId: zod.number(),
   productName: zod.string(),
   productPrice: zod.number(),

@@ -9,6 +9,8 @@
 export interface Order {
   id: number;
   orderId: string;
+  trackingCode: string;
+  userMobile: string;
   productId: number;
   productName: string;
   productPrice: number;

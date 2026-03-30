@@ -704,6 +704,181 @@ export const useCreateOrder = <
 };
 
 /**
+ * @summary Get all orders for a user by mobile number
+ */
+export const getGetOrdersByMobileUrl = (mobile: string) => {
+  return `/api/orders/by-mobile/${mobile}`;
+};
+
+export const getOrdersByMobile = async (
+  mobile: string,
+  options?: RequestInit,
+): Promise<Order[]> => {
+  return customFetch<Order[]>(getGetOrdersByMobileUrl(mobile), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOrdersByMobileQueryKey = (mobile: string) => {
+  return [`/api/orders/by-mobile/${mobile}`] as const;
+};
+
+export const getGetOrdersByMobileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOrdersByMobile>>,
+  TError = ErrorType<unknown>,
+>(
+  mobile: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOrdersByMobile>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetOrdersByMobileQueryKey(mobile);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getOrdersByMobile>>
+  > = ({ signal }) => getOrdersByMobile(mobile, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!mobile,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOrdersByMobile>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetOrdersByMobileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOrdersByMobile>>
+>;
+export type GetOrdersByMobileQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all orders for a user by mobile number
+ */
+
+export function useGetOrdersByMobile<
+  TData = Awaited<ReturnType<typeof getOrdersByMobile>>,
+  TError = ErrorType<unknown>,
+>(
+  mobile: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOrdersByMobile>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOrdersByMobileQueryOptions(mobile, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Track an order by Order ID or Tracking Code
+ */
+export const getTrackOrderUrl = (code: string) => {
+  return `/api/orders/track/${code}`;
+};
+
+export const trackOrder = async (
+  code: string,
+  options?: RequestInit,
+): Promise<Order> => {
+  return customFetch<Order>(getTrackOrderUrl(code), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getTrackOrderQueryKey = (code: string) => {
+  return [`/api/orders/track/${code}`] as const;
+};
+
+export const getTrackOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof trackOrder>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  code: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof trackOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getTrackOrderQueryKey(code);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof trackOrder>>> = ({
+    signal,
+  }) => trackOrder(code, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!code,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof trackOrder>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type TrackOrderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof trackOrder>>
+>;
+export type TrackOrderQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Track an order by Order ID or Tracking Code
+ */
+
+export function useTrackOrder<
+  TData = Awaited<ReturnType<typeof trackOrder>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  code: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof trackOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getTrackOrderQueryOptions(code, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Get an order by order ID
  */
 export const getGetOrderUrl = (orderId: string) => {

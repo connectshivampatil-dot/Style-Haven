@@ -91,6 +91,39 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+## Fashion Store Application
+
+### User Authentication
+- Simple phone-number based login stored in `localStorage` via `useUser` hook
+- User identity: name + mobile number (no password for customers)
+- Session persists across page refreshes
+- Protected routes redirect to `/login?redirect=<returnPath>`
+
+### Order System
+- **Order ID format**: `ORD` + last 4 digits of mobile + timestamp + 2-digit random suffix (e.g. `ORD567897882141`)
+- **Tracking Code**: 6-digit random number (e.g. `484435`)
+- Every order is tied to `userMobile` (required field)
+- Orders created without a logged-in user are blocked at the frontend
+
+### API Endpoints (orders)
+- `POST /api/orders` — create order (requires `userMobile`)
+- `GET /api/orders` — all orders (admin)
+- `GET /api/orders/track/:code` — track by Order ID or Tracking Code (dual lookup)
+- `GET /api/orders/by-mobile/:mobile` — all orders for a user (My Orders)
+- `GET /api/orders/:orderId` — get single order
+- `PATCH /api/orders/:orderId` — update order (admin)
+
+### Pages
+- `/` — home, product grid with filters
+- `/product/:id` — product detail with image slider + size selector
+- `/order/:id?size=S` — checkout form (login required)
+- `/payment/:orderId` — UPI payment redirect (PhonePe/Paytm deep links)
+- `/confirmation/:orderId` — shows Order ID + Tracking Code prominently
+- `/track` — track by Order ID or 6-digit Tracking Code
+- `/my-orders` — user's order history (login required)
+- `/login` — sign in with name + mobile
+- `/admin` — admin dashboard (10 logo clicks → password modal → `123123`)
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
