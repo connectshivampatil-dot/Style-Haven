@@ -17,6 +17,10 @@ export interface SuccessResponse {
   success: boolean;
 }
 
+export interface UploadResponse {
+  url: string;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -24,6 +28,7 @@ export interface Product {
   category: string;
   description: string;
   images: string[];
+  stockStatus: string;
   createdAt: string;
 }
 
@@ -33,6 +38,16 @@ export interface CreateProductInput {
   category: string;
   description: string;
   images: string[];
+  stockStatus?: string;
+}
+
+export interface UpdateProductInput {
+  name?: string;
+  price?: number;
+  category?: string;
+  description?: string;
+  images?: string[];
+  stockStatus?: string;
 }
 
 export interface Order {
@@ -57,6 +72,14 @@ export interface Order {
   createdAt: string;
 }
 
+export interface PaginatedOrders {
+  orders: Order[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export interface CreateOrderInput {
   productId: number;
   productName: string;
@@ -78,6 +101,52 @@ export interface UpdateOrderInput {
   paymentStatus?: string;
 }
 
+export interface Banner {
+  id: number;
+  title: string;
+  subtitle: string;
+  image: string;
+  link: string;
+  active: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface CreateBannerInput {
+  title?: string;
+  subtitle?: string;
+  image: string;
+  link?: string;
+  active?: boolean;
+  sortOrder?: number;
+}
+
+export interface Complaint {
+  id: number;
+  userMobile: string;
+  userName: string;
+  subject: string;
+  message: string;
+  /** @nullable */
+  adminReply: string | null;
+  replied: boolean;
+  readByUser: boolean;
+  createdAt: string;
+  /** @nullable */
+  repliedAt: string | null;
+}
+
+export interface CreateComplaintInput {
+  userMobile: string;
+  userName: string;
+  subject: string;
+  message: string;
+}
+
+export interface ReplyComplaintInput {
+  reply: string;
+}
+
 export interface AdminLoginInput {
   password: string;
 }
@@ -92,4 +161,10 @@ export type GetProductsParams = {
   minPrice?: number;
   maxPrice?: number;
   search?: string;
+  stockStatus?: string;
+};
+
+export type GetOrdersParams = {
+  page?: number;
+  limit?: number;
 };

@@ -11,4 +11,5 @@ export type GetProductsParams = {
   minPrice?: number;
   maxPrice?: number;
   search?: string;
+  stockStatus?: string;
 };

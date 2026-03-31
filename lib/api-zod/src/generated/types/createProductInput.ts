@@ -12,4 +12,5 @@ export interface CreateProductInput {
   category: string;
   description: string;
   images: string[];
+  stockStatus?: string;
 }

@@ -22,6 +22,7 @@ export const GetProductsQueryParams = zod.object({
   minPrice: zod.coerce.number().optional(),
   maxPrice: zod.coerce.number().optional(),
   search: zod.coerce.string().optional(),
+  stockStatus: zod.coerce.string().optional(),
 });
 
 export const GetProductsResponseItem = zod.object({
@@ -31,6 +32,7 @@ export const GetProductsResponseItem = zod.object({
   category: zod.string(),
   description: zod.string(),
   images: zod.array(zod.string()),
+  stockStatus: zod.string(),
   createdAt: zod.string(),
 });
 export const GetProductsResponse = zod.array(GetProductsResponseItem);
@@ -44,6 +46,7 @@ export const CreateProductBody = zod.object({
   category: zod.string(),
   description: zod.string(),
   images: zod.array(zod.string()),
+  stockStatus: zod.string().optional(),
 });
 
 /**
@@ -60,6 +63,7 @@ export const GetProductResponse = zod.object({
   category: zod.string(),
   description: zod.string(),
   images: zod.array(zod.string()),
+  stockStatus: zod.string(),
   createdAt: zod.string(),
 });
 
@@ -71,11 +75,12 @@ export const UpdateProductParams = zod.object({
 });
 
 export const UpdateProductBody = zod.object({
-  name: zod.string(),
-  price: zod.number(),
-  category: zod.string(),
-  description: zod.string(),
-  images: zod.array(zod.string()),
+  name: zod.string().optional(),
+  price: zod.number().optional(),
+  category: zod.string().optional(),
+  description: zod.string().optional(),
+  images: zod.array(zod.string()).optional(),
+  stockStatus: zod.string().optional(),
 });
 
 export const UpdateProductResponse = zod.object({
@@ -85,6 +90,7 @@ export const UpdateProductResponse = zod.object({
   category: zod.string(),
   description: zod.string(),
   images: zod.array(zod.string()),
+  stockStatus: zod.string(),
   createdAt: zod.string(),
 });
 
@@ -100,28 +106,40 @@ export const DeleteProductResponse = zod.object({
 });
 
 /**
- * @summary Get all orders (admin)
+ * @summary Get all orders (admin) with pagination
  */
-export const GetOrdersResponseItem = zod.object({
-  id: zod.number(),
-  orderId: zod.string(),
-  trackingCode: zod.string(),
-  userMobile: zod.string(),
-  productId: zod.number(),
-  productName: zod.string(),
-  productPrice: zod.number(),
-  customerName: zod.string(),
-  customerPhone: zod.string(),
-  customerAddress: zod.string(),
-  customerPincode: zod.string(),
-  selectedSize: zod.string(),
-  status: zod.string(),
-  estimatedDelivery: zod.string().nullable(),
-  adminNotes: zod.string().nullable(),
-  paymentStatus: zod.string(),
-  createdAt: zod.string(),
+export const GetOrdersQueryParams = zod.object({
+  page: zod.coerce.number().optional(),
+  limit: zod.coerce.number().optional(),
 });
-export const GetOrdersResponse = zod.array(GetOrdersResponseItem);
+
+export const GetOrdersResponse = zod.object({
+  orders: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderId: zod.string(),
+      trackingCode: zod.string(),
+      userMobile: zod.string(),
+      productId: zod.number(),
+      productName: zod.string(),
+      productPrice: zod.number(),
+      customerName: zod.string(),
+      customerPhone: zod.string(),
+      customerAddress: zod.string(),
+      customerPincode: zod.string(),
+      selectedSize: zod.string(),
+      status: zod.string(),
+      estimatedDelivery: zod.string().nullable(),
+      adminNotes: zod.string().nullable(),
+      paymentStatus: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+  totalPages: zod.number(),
+});
 
 /**
  * @summary Create a new order
@@ -254,6 +272,172 @@ export const UpdateOrderResponse = zod.object({
   adminNotes: zod.string().nullable(),
   paymentStatus: zod.string(),
   createdAt: zod.string(),
+});
+
+/**
+ * @summary Get all banners
+ */
+export const GetBannersResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  subtitle: zod.string(),
+  image: zod.string(),
+  link: zod.string(),
+  active: zod.boolean(),
+  sortOrder: zod.number(),
+  createdAt: zod.string(),
+});
+export const GetBannersResponse = zod.array(GetBannersResponseItem);
+
+/**
+ * @summary Create a banner (admin)
+ */
+export const CreateBannerBody = zod.object({
+  title: zod.string().optional(),
+  subtitle: zod.string().optional(),
+  image: zod.string(),
+  link: zod.string().optional(),
+  active: zod.boolean().optional(),
+  sortOrder: zod.number().optional(),
+});
+
+/**
+ * @summary Update a banner (admin)
+ */
+export const UpdateBannerParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBannerBody = zod.object({
+  title: zod.string().optional(),
+  subtitle: zod.string().optional(),
+  image: zod.string(),
+  link: zod.string().optional(),
+  active: zod.boolean().optional(),
+  sortOrder: zod.number().optional(),
+});
+
+export const UpdateBannerResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  subtitle: zod.string(),
+  image: zod.string(),
+  link: zod.string(),
+  active: zod.boolean(),
+  sortOrder: zod.number(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a banner (admin)
+ */
+export const DeleteBannerParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteBannerResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Get all complaints (admin)
+ */
+export const GetComplaintsResponseItem = zod.object({
+  id: zod.number(),
+  userMobile: zod.string(),
+  userName: zod.string(),
+  subject: zod.string(),
+  message: zod.string(),
+  adminReply: zod.string().nullable(),
+  replied: zod.boolean(),
+  readByUser: zod.boolean(),
+  createdAt: zod.string(),
+  repliedAt: zod.string().nullable(),
+});
+export const GetComplaintsResponse = zod.array(GetComplaintsResponseItem);
+
+/**
+ * @summary Submit a complaint (customer)
+ */
+export const CreateComplaintBody = zod.object({
+  userMobile: zod.string(),
+  userName: zod.string(),
+  subject: zod.string(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Get complaints for a user
+ */
+export const GetComplaintsByMobileParams = zod.object({
+  mobile: zod.coerce.string(),
+});
+
+export const GetComplaintsByMobileResponseItem = zod.object({
+  id: zod.number(),
+  userMobile: zod.string(),
+  userName: zod.string(),
+  subject: zod.string(),
+  message: zod.string(),
+  adminReply: zod.string().nullable(),
+  replied: zod.boolean(),
+  readByUser: zod.boolean(),
+  createdAt: zod.string(),
+  repliedAt: zod.string().nullable(),
+});
+export const GetComplaintsByMobileResponse = zod.array(
+  GetComplaintsByMobileResponseItem,
+);
+
+/**
+ * @summary Admin replies to a complaint
+ */
+export const ReplyToComplaintParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReplyToComplaintBody = zod.object({
+  reply: zod.string(),
+});
+
+export const ReplyToComplaintResponse = zod.object({
+  id: zod.number(),
+  userMobile: zod.string(),
+  userName: zod.string(),
+  subject: zod.string(),
+  message: zod.string(),
+  adminReply: zod.string().nullable(),
+  replied: zod.boolean(),
+  readByUser: zod.boolean(),
+  createdAt: zod.string(),
+  repliedAt: zod.string().nullable(),
+});
+
+/**
+ * @summary Mark a complaint reply as read by user
+ */
+export const MarkComplaintReadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const MarkComplaintReadResponse = zod.object({
+  id: zod.number(),
+  userMobile: zod.string(),
+  userName: zod.string(),
+  subject: zod.string(),
+  message: zod.string(),
+  adminReply: zod.string().nullable(),
+  replied: zod.boolean(),
+  readByUser: zod.boolean(),
+  createdAt: zod.string(),
+  repliedAt: zod.string().nullable(),
+});
+
+/**
+ * @summary Upload a single image
+ */
+export const UploadImageResponse = zod.object({
+  url: zod.string(),
 });
 
 /**

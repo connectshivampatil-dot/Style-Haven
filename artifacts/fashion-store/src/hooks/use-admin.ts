@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
+const ADMIN_PASSWORD = "admin123";
+
 export function useAdminAuth() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -17,22 +19,13 @@ export function useAdminAuth() {
   }, []);
 
   const login = useCallback((password: string): boolean => {
-    if (password === "123123") {
+    if (password === ADMIN_PASSWORD) {
       localStorage.setItem("adminAuth", "true");
       setIsAdmin(true);
-      toast({
-        title: "Access Granted",
-        description: "Welcome to the Admin Panel.",
-      });
       return true;
     }
-    toast({
-      title: "Access Denied",
-      description: "Incorrect password. Try again.",
-      variant: "destructive",
-    });
     return false;
-  }, [toast]);
+  }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem("adminAuth");

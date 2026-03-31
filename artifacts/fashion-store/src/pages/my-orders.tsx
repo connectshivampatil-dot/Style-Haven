@@ -5,7 +5,8 @@ import { useUser } from "@/hooks/use-user";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Package, ChevronRight, ShoppingBag, Clock } from "lucide-react";
+import { Package, ShoppingBag, Clock, MessageSquare } from "lucide-react";
+import { format } from "date-fns";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -36,7 +37,7 @@ export default function MyOrders() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 py-16 md:py-24 min-h-[70vh]">
+      <div className="max-w-3xl mx-auto px-4 py-16 md:py-24 min-h-[70vh]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <h1 className="text-3xl font-serif uppercase tracking-wider mb-2">My Orders</h1>
@@ -45,9 +46,10 @@ export default function MyOrders() {
               {" · "}+91 {user?.mobile}
             </p>
           </div>
-          <Link href="/track">
-            <Button variant="outline" className="rounded-none uppercase tracking-widest text-xs px-6">
-              Track by Code
+          <Link href="/help">
+            <Button variant="outline" className="rounded-none uppercase tracking-widest text-xs px-5 gap-2 border-border">
+              <MessageSquare className="w-3.5 h-3.5" />
+              Need Help?
             </Button>
           </Link>
         </div>
@@ -55,7 +57,7 @@ export default function MyOrders() {
         {isLoading && (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-card border border-border rounded-xl h-28 animate-pulse" />
+              <div key={i} className="bg-card border border-border rounded-xl h-32 animate-pulse" />
             ))}
           </div>
         )}
@@ -87,18 +89,25 @@ export default function MyOrders() {
                 transition={{ delay: i * 0.07 }}
                 className="bg-card border border-border rounded-xl p-5 md:p-6 hover:border-foreground/30 transition-colors"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
                       <Package className="w-5 h-5 text-muted-foreground" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-serif text-base font-medium truncate">{order.productName}</p>
-                      <p className="text-sm text-muted-foreground mt-0.5">Size: {order.selectedSize} · ₹{order.productPrice.toLocaleString()}</p>
-                      <div className="flex flex-wrap items-center gap-3 mt-2">
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        Size: {order.selectedSize} · ₹{order.productPrice.toLocaleString()}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
                         <code className="text-xs bg-secondary px-2 py-0.5 rounded font-mono">{order.orderId}</code>
-                        <span className="text-xs text-muted-foreground">Code: <span className="font-mono font-medium">{order.trackingCode}</span></span>
+                        <span className="text-xs text-muted-foreground">
+                          Tracking: <span className="font-mono font-medium">{order.trackingCode}</span>
+                        </span>
                       </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {format(new Date(order.createdAt), "MMM d, yyyy")}
+                      </p>
                     </div>
                   </div>
 
@@ -112,20 +121,13 @@ export default function MyOrders() {
                         <span>{order.estimatedDelivery}</span>
                       </div>
                     )}
-                    <Link href={`/track`} onClick={() => {}}>
-                      <button
-                        className="text-xs text-foreground flex items-center gap-0.5 hover:underline underline-offset-2"
-                        onClick={() => sessionStorage.setItem("trackCode", order.trackingCode)}
-                      >
-                        Track <ChevronRight className="w-3 h-3" />
-                      </button>
-                    </Link>
                   </div>
                 </div>
 
                 {order.adminNotes && (
-                  <div className="mt-4 pt-4 border-t border-border text-xs text-muted-foreground italic">
-                    Store note: "{order.adminNotes}"
+                  <div className="mt-4 pt-4 border-t border-border text-sm text-muted-foreground bg-secondary/30 rounded-lg px-4 py-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Store note:</span>
+                    <p className="mt-1">{order.adminNotes}</p>
                   </div>
                 )}
               </motion.div>

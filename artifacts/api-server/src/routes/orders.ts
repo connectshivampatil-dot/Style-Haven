@@ -1,8 +1,7 @@
 import { Router, type IRouter } from "express";
-import { eq, or } from "drizzle-orm";
+import { eq, or, desc, sql } from "drizzle-orm";
 import { db, ordersTable } from "@workspace/db";
 import {
-  GetOrdersResponse,
   GetOrderResponse,
   CreateOrderBody,
   UpdateOrderBody,
@@ -35,9 +34,27 @@ function serializeOrder(order: typeof ordersTable.$inferSelect) {
   };
 }
 
-router.get("/orders", async (_req, res): Promise<void> => {
-  const orders = await db.select().from(ordersTable).orderBy(ordersTable.id);
-  res.json(GetOrdersResponse.parse(orders.map(serializeOrder)));
+router.get("/orders", async (req, res): Promise<void> => {
+  const page = Math.max(1, parseInt(String(req.query.page || "1")));
+  const limit = Math.min(50, Math.max(1, parseInt(String(req.query.limit || "15"))));
+  const offset = (page - 1) * limit;
+
+  const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(ordersTable);
+  const total = Number(countResult.count);
+  const totalPages = Math.ceil(total / limit);
+
+  const orders = await db.select().from(ordersTable)
+    .orderBy(desc(ordersTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({
+    orders: orders.map(serializeOrder),
+    total,
+    page,
+    limit,
+    totalPages,
+  });
 });
 
 router.post("/orders", async (req, res): Promise<void> => {
@@ -67,8 +84,10 @@ router.get("/orders/by-mobile/:mobile", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const orders = await db.select().from(ordersTable).where(eq(ordersTable.userMobile, params.data.mobile));
-  res.json(GetOrdersResponse.parse(orders.map(serializeOrder)));
+  const orders = await db.select().from(ordersTable)
+    .where(eq(ordersTable.userMobile, params.data.mobile))
+    .orderBy(desc(ordersTable.createdAt));
+  res.json(orders.map(serializeOrder));
 });
 
 router.get("/orders/track/:code", async (req, res): Promise<void> => {
@@ -79,10 +98,7 @@ router.get("/orders/track/:code", async (req, res): Promise<void> => {
   }
   const code = params.data.code;
   const [order] = await db.select().from(ordersTable).where(
-    or(
-      eq(ordersTable.orderId, code),
-      eq(ordersTable.trackingCode, code)
-    )
+    or(eq(ordersTable.orderId, code), eq(ordersTable.trackingCode, code))
   );
   if (!order) {
     res.status(404).json({ error: "Order not found" });
@@ -97,7 +113,6 @@ router.get("/orders/:orderId", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-
   const [order] = await db.select().from(ordersTable).where(eq(ordersTable.orderId, params.data.orderId));
   if (!order) {
     res.status(404).json({ error: "Order not found" });

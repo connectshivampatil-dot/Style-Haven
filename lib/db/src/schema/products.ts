@@ -9,6 +9,7 @@ export const productsTable = pgTable("products", {
   category: text("category").notNull(),
   description: text("description").notNull(),
   images: text("images").array().notNull().default([]),
+  stockStatus: text("stock_status").notNull().default("in_stock"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

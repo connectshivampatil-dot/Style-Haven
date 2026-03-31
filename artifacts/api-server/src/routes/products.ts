@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, gte, lte, and, type SQL } from "drizzle-orm";
+import { eq, ilike, gte, lte, and, ne, type SQL } from "drizzle-orm";
 import { db, productsTable } from "@workspace/db";
 import {
   GetProductsResponse,
@@ -21,9 +21,15 @@ router.get("/products", async (req, res): Promise<void> => {
     res.status(400).json({ error: query.error.message });
     return;
   }
-  const { category, minPrice, maxPrice, search } = query.data;
+  const { category, minPrice, maxPrice, search, stockStatus } = query.data;
 
   const conditions: SQL[] = [];
+
+  if (stockStatus) {
+    conditions.push(eq(productsTable.stockStatus, stockStatus));
+  } else {
+    conditions.push(ne(productsTable.stockStatus, "archived"));
+  }
   if (category && category !== "All") {
     conditions.push(eq(productsTable.category, category));
   }
@@ -37,10 +43,7 @@ router.get("/products", async (req, res): Promise<void> => {
     conditions.push(ilike(productsTable.name, `%${search}%`));
   }
 
-  const products = conditions.length > 0
-    ? await db.select().from(productsTable).where(and(...conditions)).orderBy(productsTable.id)
-    : await db.select().from(productsTable).orderBy(productsTable.id);
-
+  const products = await db.select().from(productsTable).where(and(...conditions)).orderBy(productsTable.id);
   res.json(GetProductsResponse.parse(products.map(p => ({ ...p, createdAt: p.createdAt.toISOString() }))));
 });
 
@@ -50,7 +53,10 @@ router.post("/products", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [product] = await db.insert(productsTable).values(parsed.data).returning();
+  const [product] = await db.insert(productsTable).values({
+    ...parsed.data,
+    stockStatus: parsed.data.stockStatus || "in_stock",
+  }).returning();
   res.status(201).json(GetProductResponse.parse({ ...product, createdAt: product.createdAt.toISOString() }));
 });
 

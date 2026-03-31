@@ -13,5 +13,6 @@ export interface Product {
   category: string;
   description: string;
   images: string[];
+  stockStatus: string;
   createdAt: string;
 }
