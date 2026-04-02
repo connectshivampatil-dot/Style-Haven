@@ -23,3 +23,14 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
 });
+import path from "path";
+
+const __dirname = new URL('.', import.meta.url).pathname;
+
+// Serve frontend
+app.use(express.static(path.join(__dirname, "../../fashion-store/dist")));
+
+// Handle React routes
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../../fashion-store/dist/index.html"));
+});
